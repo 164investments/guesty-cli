@@ -120,6 +120,41 @@ fn payment_report(path: &str, opts: &Opts) -> Result<()> {
     Ok(())
 }
 
+/// The documented required fields and enums of a v2 business model body.
+fn business_model_v2_body(opts: &Opts) -> Result<json::Map<String, Json>> {
+    let body = data_object(opts)?;
+    if !non_blank_string(body.get("name")) {
+        bail!("The request body needs name.");
+    }
+    if !matches!(body.get("pillars"), Some(Json::Array(_))) {
+        bail!("The request body needs pillars (an array).");
+    }
+    for (key, allowed) in [
+        ("status", &["active", "inactive", "archived"][..]),
+        ("scopeMode", &["CHECK_IN", "CHECK_OUT", "NIGHTLY"][..]),
+        ("nriCalculationBasis", &["NET", "GROSS"][..]),
+    ] {
+        if let Some(value) = body.get(key) {
+            if !matches!(value, Json::String(v) if allowed.contains(&v.as_str())) {
+                bail!("{key} must be one of {}.", allowed.join(", "));
+            }
+        }
+    }
+    Ok(body)
+}
+
+/// `cursor` and `limit` (1-100) for the v2 business model lists.
+fn cursor_limit(opts: &Opts) -> Result<Params> {
+    let mut params = Params::new();
+    if let Some(cursor) = opts.str("cursor").filter(|v| !v.is_empty()) {
+        params.set("cursor", cursor);
+    }
+    if let Some(limit) = opts.str("limit") {
+        params.set("limit", integer_in(limit, "--limit", 1.0, 100.0)?);
+    }
+    Ok(params)
+}
+
 fn payment_report_options(cmd: Command) -> Command {
     cmd.option("--from <date>", "Start date filter (YYYY-MM-DD)")
         .option("--to <date>", "End date filter (YYYY-MM-DD)")
@@ -256,6 +291,141 @@ pub fn command() -> Command {
                 .description("Create a business-model expense by listing (--data or stdin)")
                 .option("--data <json>", "JSON body")
                 .action(|c| send_data("/v1/business-models-api/transactions/expenses-by-listing", "POST", &c.opts)),
+        )
+        .command(
+            Command::new("business-models-v2")
+                .description("List business models (v2)")
+                .add_option(Opt::new("--scope <scope>", "Return only each model's latest version").choices(&["latest"]))
+                .add_option(Opt::new("--status <status>", "Status filter").choices(&["active", "inactive", "archived"]))
+                .option("--category <name>", "Category filter")
+                .option("--search <text>", "Search business model names")
+                .option("--cursor <cursor>", "Cursor from the previous page")
+                .option("--limit <n>", "Max results (1-100)")
+                .action(|c| {
+                    let o = &c.opts;
+                    let mut params = Params::new();
+                    map_truthy(
+                        &mut params,
+                        o,
+                        &[("scope", "scope"), ("status", "status"), ("category", "category"), ("search", "search")],
+                    );
+                    for (key, value) in cursor_limit(o)?.0 {
+                        params.set(&key, value);
+                    }
+                    print(&guesty_fetch("/v1/business-models-api/v2/business-models", Fetch::get(params))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("business-model-v2 <id>")
+                .description("Get a business model (v2) with its pillars")
+                .action(|c| get_print(&format!("/v1/business-models-api/v2/business-models/{}", c.arg(0)))),
+        )
+        .command(
+            Command::new("create-business-model-v2")
+                .description("Create a business model (v2) (--data or stdin: name, pillars, ...)")
+                .option("--data <json>", "JSON body")
+                .action(|c| {
+                    let body = business_model_v2_body(&c.opts)?;
+                    let fetch = Fetch::json("POST", Json::Object(body));
+                    print(&guesty_fetch("/v1/business-models-api/v2/business-models", fetch)?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("update-business-model-v2 <id>")
+                .description(
+                    "Update a business model (v2); Guesty saves a new version (--data or stdin: name, pillars, ...)",
+                )
+                .option("--data <json>", "JSON body")
+                .action(|c| {
+                    let body = business_model_v2_body(&c.opts)?;
+                    let path = format!("/v1/business-models-api/v2/business-models/{}", c.arg(0));
+                    print(&guesty_fetch(&path, Fetch::json("POST", Json::Object(body)))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("business-model-versions <id>")
+                .description("List a business model's versions (v2)")
+                .option("--cursor <cursor>", "Cursor from the previous page")
+                .option("--limit <n>", "Max results (1-100)")
+                .add_option(Opt::new("--sort <order>", "Version order").choices(&["-version", "version"]))
+                .action(|c| {
+                    let o = &c.opts;
+                    let mut params = cursor_limit(o)?;
+                    map_truthy(&mut params, o, &[("sort", "sort")]);
+                    let path = format!("/v1/business-models-api/v2/business-models/{}/versions", c.arg(0));
+                    print(&guesty_fetch(&path, Fetch::get(params))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("business-model-reservation-history <id>")
+                .description("List reservations processed by a business model version (v2)")
+                .option("--cursor <cursor>", "Cursor from the previous page")
+                .option("--limit <n>", "Max results (1-100)")
+                .action(|c| {
+                    let params = cursor_limit(&c.opts)?;
+                    let path = format!("/v1/business-models-api/v2/business-models/{}/reservation-history", c.arg(0));
+                    print(&guesty_fetch(&path, Fetch::get(params))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("business-model-pillars")
+                .description("Get business model pillars by ID (v2)")
+                .option_parsed("--id <pillarId>", "Pillar ID (repeat for 1-50)", collect, empty_list())
+                .action(|c| {
+                    let ids = c.opts.list("id");
+                    if ids.is_empty() || ids.len() > 50 {
+                        bail!("Use --id 1 to 50 times.");
+                    }
+                    let mut params = Params::new();
+                    params.set("ids", ids);
+                    print(&guesty_fetch("/v1/business-models-api/v2/pillars", Fetch::get(params))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("business-model-pillar <id>")
+                .description("Get a business model pillar (v2)")
+                .action(|c| get_print(&format!("/v1/business-models-api/v2/pillars/{}", c.arg(0)))),
+        )
+        .command(
+            Command::new("update-business-model-pillar <id>")
+                .description("Update a business model pillar (v2) (--data or stdin: pillarType, defaultRule, rules)")
+                .option("--data <json>", "JSON body")
+                .action(|c| {
+                    let body = data_object(&c.opts)?;
+                    let types = ["nri", "commission", "fees", "taxes", "deductions"];
+                    if !matches!(body.get("pillarType"), Some(Json::String(v)) if types.contains(&v.as_str())) {
+                        bail!("The request body needs pillarType: one of {}.", types.join(", "));
+                    }
+                    if body.get("defaultRule").is_none_or(|v| v.is_null()) {
+                        bail!("The request body needs defaultRule.");
+                    }
+                    if !matches!(body.get("rules"), Some(Json::Array(_))) {
+                        bail!("The request body needs rules (an array).");
+                    }
+                    let path = format!("/v1/business-models-api/v2/pillars/{}", c.arg(0));
+                    print(&guesty_fetch(&path, Fetch::json("POST", Json::Object(body)))?);
+                    Ok(())
+                }),
+        )
+        .command(
+            Command::new("reservation-business-model <id>")
+                .description("Get the business model (v2) a reservation was processed with")
+                .option("--include-business-model", "Include the full business model")
+                .action(|c| {
+                    let mut params = Params::new();
+                    if c.opts.flag("includeBusinessModel") {
+                        params.set("include", "businessModel");
+                    }
+                    let path = format!("/v1/business-models-api/v2/reservations/{}", c.arg(0));
+                    print(&guesty_fetch(&path, Fetch::get(params))?);
+                    Ok(())
+                }),
         )
         .command(
             Command::new("expenses")

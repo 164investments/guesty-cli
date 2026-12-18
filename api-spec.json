@@ -119,6 +119,78 @@
       "operationId": "accountsGet"
     }
   ],
+  "add-on-accounting": [
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models",
+      "title": "List business models (v2)",
+      "slug": "businessmodelsv2list",
+      "operationId": "businessModelsV2List"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/business-models",
+      "title": "Create business model (v2)",
+      "slug": "businessmodelsv2create",
+      "operationId": "businessModelsV2Create"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}",
+      "title": "Get business model (v2)",
+      "slug": "businessmodelsv2get",
+      "operationId": "businessModelsV2Get"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}",
+      "title": "Update business model (v2)",
+      "slug": "businessmodelsv2update",
+      "operationId": "businessModelsV2Update"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}/reservation-history",
+      "title": "List reservations processed by version (v2)",
+      "slug": "businessmodelsv2reservationhistorylist",
+      "operationId": "businessModelsV2ReservationHistoryList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}/versions",
+      "title": "List business model versions (v2)",
+      "slug": "businessmodelsv2versionslist",
+      "operationId": "businessModelsV2VersionsList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/pillars",
+      "title": "List pillars (v2)",
+      "slug": "pillarsv2batchlist",
+      "operationId": "pillarsV2BatchList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/pillars/{pillarId}",
+      "title": "Get pillar by id (v2)",
+      "slug": "pillarsv2get",
+      "operationId": "pillarsV2Get"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/pillars/{pillarId}",
+      "title": "Update pillar (v2)",
+      "slug": "pillarsv2update",
+      "operationId": "pillarsV2Update"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/reservations/{reservationId}",
+      "title": "Get reservation business model (v2)",
+      "slug": "reservationsv2businessmodelget",
+      "operationId": "reservationsV2BusinessModelGet"
+    }
+  ],
   "add-on-expenses": [
     {
       "method": "GET",
@@ -140,6 +212,15 @@
       "title": "Get expense rule by ID",
       "slug": "expenserulescontroller_getexpenserulebyid",
       "operationId": "ExpenseRulesController_getExpenseRuleById"
+    }
+  ],
+  "add-on-guesty-priceoptimizer": [
+    {
+      "method": "PATCH",
+      "path": "/v1/dynamic-pricing/listings/{listingId}/base-price",
+      "title": "Update listing base price",
+      "slug": "dynamicpricinglistingbasepriceupdate",
+      "operationId": "dynamicPricingListingBasePriceUpdate"
     }
   ],
   "additional-fees": [

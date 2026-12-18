@@ -11333,5 +11333,315 @@
     "queryParams": []
    }
   ]
+ },
+ "guesty accounting business-models-v2": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/business-models",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": [
+     {
+      "name": "scope",
+      "source": "opts.scope",
+      "cliOption": "scope"
+     },
+     {
+      "name": "status",
+      "source": "opts.status",
+      "cliOption": "status"
+     },
+     {
+      "name": "category",
+      "source": "opts.category",
+      "cliOption": "category"
+     },
+     {
+      "name": "search",
+      "source": "opts.search",
+      "cliOption": "search"
+     },
+     {
+      "name": "cursor",
+      "source": "opts.cursor",
+      "cliOption": "cursor"
+     },
+     {
+      "name": "limit",
+      "source": "integer(opts.limit, \"--limit\", 1, 100)",
+      "cliOption": "limit"
+     }
+    ]
+   }
+  ]
+ },
+ "guesty accounting business-model-v2 <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/business-models/{param}",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
+ "guesty accounting create-business-model-v2": {
+  "inputCapabilities": {
+   "supportsDataOption": true,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": true,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "POST",
+    "path": "/v1/business-models-api/v2/business-models",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
+ "guesty accounting update-business-model-v2 <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": true,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": true,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "POST",
+    "path": "/v1/business-models-api/v2/business-models/{param}",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
+ "guesty accounting business-model-versions <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/business-models/{param}/versions",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": [
+     {
+      "name": "cursor",
+      "source": "opts.cursor",
+      "cliOption": "cursor"
+     },
+     {
+      "name": "limit",
+      "source": "integer(opts.limit, \"--limit\", 1, 100)",
+      "cliOption": "limit"
+     },
+     {
+      "name": "sort",
+      "source": "opts.sort",
+      "cliOption": "sort"
+     }
+    ]
+   }
+  ]
+ },
+ "guesty accounting business-model-reservation-history <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/business-models/{param}/reservation-history",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": [
+     {
+      "name": "cursor",
+      "source": "opts.cursor",
+      "cliOption": "cursor"
+     },
+     {
+      "name": "limit",
+      "source": "integer(opts.limit, \"--limit\", 1, 100)",
+      "cliOption": "limit"
+     }
+    ]
+   }
+  ]
+ },
+ "guesty accounting business-model-pillars": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/pillars",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": [
+     {
+      "name": "ids",
+      "source": "opts.id",
+      "cliOption": "id"
+     }
+    ]
+   }
+  ]
+ },
+ "guesty accounting business-model-pillar <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/pillars/{param}",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
+ "guesty accounting update-business-model-pillar <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": true,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": true,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "POST",
+    "path": "/v1/business-models-api/v2/pillars/{param}",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
+ "guesty accounting reservation-business-model <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "GET",
+    "path": "/v1/business-models-api/v2/reservations/{param}",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": [
+     {
+      "name": "include",
+      "source": "\"businessModel\"",
+      "cliOption": "includeBusinessModel"
+     }
+    ]
+   }
+  ]
  }
 }
