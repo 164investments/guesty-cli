@@ -4638,6 +4638,30 @@
    }
   ]
  },
+ "guesty listings set-base-price <id>": {
+  "inputCapabilities": {
+   "supportsDataOption": false,
+   "supportsTextOption": false,
+   "supportsDataFileOption": false,
+   "supportsStdinFlag": false,
+   "readsJsonFromStdin": false,
+   "readsTextFromStdin": false,
+   "writesToOutputFile": false
+  },
+  "requests": [
+   {
+    "helper": "guestyFetch",
+    "api": "open-api",
+    "method": "PATCH",
+    "path": "/v1/dynamic-pricing/listings/{param}/base-price",
+    "dynamicPath": false,
+    "paginated": false,
+    "resultsKey": null,
+    "responseType": "auto",
+    "queryParams": []
+   }
+  ]
+ },
  "guesty listings set-custom-fields <id>": {
   "inputCapabilities": {
    "supportsDataOption": true,

@@ -1,7 +1,7 @@
 {
   "contractName": "guesty-cli-spec",
   "contractVersion": 1,
-  "generatedAt": "2026-12-18T09:32:34.979Z",
+  "generatedAt": "2026-12-19T08:57:28.942Z",
   "cliVersion": "2.0.0",
   "generatedFrom": {
     "packageFile": "package.json",
@@ -89326,6 +89326,334 @@
           "line": 18
         },
         {
+          "id": "guesty listings set-base-price <id>",
+          "rootAction": false,
+          "name": "set-base-price",
+          "syntax": "set-base-price <id>",
+          "fullCommand": "guesty listings set-base-price <id>",
+          "description": "Set a listing's manual PriceOptimizer base price (paid add-on)",
+          "aliases": [],
+          "arguments": [
+            {
+              "name": "id",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--base-price <amount>",
+              "description": "Base price in the listing's currency (at least 1)",
+              "required": true,
+              "defaultValue": null,
+              "line": 161
+            }
+          ],
+          "inputCapabilities": {
+            "supportsDataOption": false,
+            "supportsTextOption": false,
+            "supportsDataFileOption": false,
+            "supportsStdinFlag": false,
+            "readsJsonFromStdin": false,
+            "readsTextFromStdin": false,
+            "writesToOutputFile": false
+          },
+          "requests": [
+            {
+              "helper": "guestyFetch",
+              "api": "open-api",
+              "method": "PATCH",
+              "path": "/v1/dynamic-pricing/listings/{param}/base-price",
+              "dynamicPath": false,
+              "paginated": false,
+              "resultsKey": null,
+              "responseType": "auto",
+              "queryParams": [],
+              "line": 159,
+              "reference": [
+                {
+                  "group": "add-on-guesty-priceoptimizer",
+                  "title": "Update listing base price",
+                  "slug": "dynamicpricinglistingbasepriceupdate",
+                  "docsUrl": "https://open-api-docs.guesty.com/reference/dynamicpricinglistingbasepriceupdate",
+                  "parameters": [
+                    {
+                      "name": "listingId",
+                      "required": true,
+                      "in": "path",
+                      "description": "ID of the listing to update, for example `6c9ca46f3da70f13f5cb2e01`.",
+                      "schema": {
+                        "example": "6c9ca46f3da70f13f5cb2e01",
+                        "type": "string"
+                      },
+                      "type": "string",
+                      "enum": null,
+                      "default": null,
+                      "example": "6c9ca46f3da70f13f5cb2e01"
+                    }
+                  ],
+                  "requestBody": {
+                    "required": true,
+                    "contentType": "application/json",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "basePrice": {
+                          "type": "number",
+                          "minimum": 1,
+                          "description": "Manual base price for the dynamic pricing strategy, in the listing currency. Minimum 1; no currency conversion is applied.",
+                          "example": 199
+                        }
+                      },
+                      "required": [
+                        "basePrice"
+                      ]
+                    }
+                  },
+                  "responses": {
+                    "202": {
+                      "description": "Base price saved and suggested prices recalculated. The response body confirms the saved base price and the listing setup state it affects.",
+                      "contentType": "application/json",
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "listingId": {
+                            "type": "string",
+                            "description": "ID of the listing.",
+                            "example": "6c9ca46f3da70f13f5cb2e01"
+                          },
+                          "basePrice": {
+                            "type": "number",
+                            "description": "Base price now in effect for the listing in Guesty PriceOptimizer. Equals the `basePrice` you sent.",
+                            "example": 199
+                          },
+                          "currency": {
+                            "type": "string",
+                            "description": "Currency code of the listing. The base price is in this currency.",
+                            "example": "USD"
+                          },
+                          "source": {
+                            "enum": [
+                              "HISTORICAL",
+                              "MARKET",
+                              "MANUAL"
+                            ],
+                            "type": "string",
+                            "description": "Where the base price comes from after the call. Always `MANUAL`, because this endpoint sets a manual base price.",
+                            "example": "MANUAL"
+                          },
+                          "isUnlocked": {
+                            "type": "boolean",
+                            "description": "`true` when the listing is managed locally and doesn't follow the base price settings of its portfolio group. Always `true` after this call.",
+                            "example": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "description": "Status of the listing in Guesty PriceOptimizer: `ENABLED` (prices are pushed to the calendar), `DISABLED` (turned off), `ELIGIBLE` (can be turned on), `CREATED` (not yet evaluated for eligibility) or `NON_ELIGIBLE` (not eligible; rejected with 400, never returned in a 202 response). For `DISABLED`, `ELIGIBLE` and `CREATED`, the base price and suggested prices are saved but not pushed to the calendar.",
+                            "enum": [
+                              "CREATED",
+                              "ELIGIBLE",
+                              "NON_ELIGIBLE",
+                              "ENABLED",
+                              "DISABLED"
+                            ],
+                            "example": "ENABLED"
+                          }
+                        },
+                        "required": [
+                          "listingId",
+                          "basePrice",
+                          "currency",
+                          "source",
+                          "isUnlocked",
+                          "status"
+                        ]
+                      }
+                    },
+                    "400": {
+                      "description": "The listing is a child unit of a multi-unit (MTL) listing, the listing is not eligible (`NON_ELIGIBLE`), or `basePrice` is missing, isn't a number, or is less than 1.",
+                      "contentType": "application/json",
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "error": {
+                            "description": "Details of the failed request.",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Short name of the error, for example `Bad Request`.",
+                                    "example": "Bad Request"
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                    "example": "VALIDATION_FAILED"
+                                  },
+                                  "status": {
+                                    "type": "integer",
+                                    "description": "HTTP status code.",
+                                    "example": 400
+                                  },
+                                  "data": {
+                                    "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                    "oneOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    ],
+                                    "example": [
+                                      "basePrice must not be less than 1"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "message",
+                                  "status"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    },
+                    "404": {
+                      "description": "The listing has no dynamic pricing setup.",
+                      "contentType": "application/json",
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "error": {
+                            "description": "Details of the failed request.",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Short name of the error, for example `Bad Request`.",
+                                    "example": "Bad Request"
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                    "example": "VALIDATION_FAILED"
+                                  },
+                                  "status": {
+                                    "type": "integer",
+                                    "description": "HTTP status code.",
+                                    "example": 400
+                                  },
+                                  "data": {
+                                    "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                    "oneOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    ],
+                                    "example": [
+                                      "basePrice must not be less than 1"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "message",
+                                  "status"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    },
+                    "500": {
+                      "description": "The suggested prices could not be recalculated. The base price was already saved, and the recalculation is queued to run again. Repeating the same request is safe.",
+                      "contentType": "application/json",
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "error": {
+                            "description": "Details of the failed request.",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Short name of the error, for example `Bad Request`.",
+                                    "example": "Bad Request"
+                                  },
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                    "example": "VALIDATION_FAILED"
+                                  },
+                                  "status": {
+                                    "type": "integer",
+                                    "description": "HTTP status code.",
+                                    "example": 400
+                                  },
+                                  "data": {
+                                    "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                    "oneOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    ],
+                                    "example": [
+                                      "basePrice must not be less than 1"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "message",
+                                  "status"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    }
+                  },
+                  "deprecated": false
+                }
+              ]
+            }
+          ],
+          "sourceFile": "src/commands/listings.rs",
+          "line": 159
+        },
+        {
           "id": "guesty listings get-payment-provider <id>",
           "rootAction": false,
           "name": "get-payment-provider",
@@ -89367,7 +89695,7 @@
                   "cliOption": null
                 }
               ],
-              "line": 158,
+              "line": 168,
               "reference": [
                 {
                   "group": "listings",
@@ -90415,7 +90743,7 @@
             }
           ],
           "sourceFile": "src/commands/listings.rs",
-          "line": 158
+          "line": 168
         },
         {
           "id": "guesty listings export-csv",
@@ -90432,14 +90760,14 @@
               "description": "JSON body",
               "required": false,
               "defaultValue": null,
-              "line": 164
+              "line": 174
             },
             {
               "flags": "--output <path>",
               "description": "Write CSV output to a file",
               "required": false,
               "defaultValue": null,
-              "line": 165
+              "line": 175
             }
           ],
           "inputCapabilities": {
@@ -90462,7 +90790,7 @@
               "resultsKey": null,
               "responseType": "text",
               "queryParams": [],
-              "line": 162,
+              "line": 172,
               "reference": [
                 {
                   "group": "listings.csv",
@@ -90481,7 +90809,7 @@
             }
           ],
           "sourceFile": "src/commands/listings.rs",
-          "line": 162
+          "line": 172
         },
         {
           "id": "guesty listings export-email",
@@ -90595,7 +90923,7 @@
               "resultsKey": null,
               "responseType": "auto",
               "queryParams": [],
-              "line": 194,
+              "line": 204,
               "reference": [
                 {
                   "group": "account-brands",
@@ -90788,7 +91116,7 @@
             }
           ],
           "sourceFile": "src/commands/listings.rs",
-          "line": 194
+          "line": 204
         }
       ]
     },
@@ -270414,14 +270742,14 @@
           "description": "JSON body",
           "required": false,
           "defaultValue": null,
-          "line": 164
+          "line": 174
         },
         {
           "flags": "--output <path>",
           "description": "Write CSV output to a file",
           "required": false,
           "defaultValue": null,
-          "line": 165
+          "line": 175
         }
       ],
       "inputCapabilities": {
@@ -270444,7 +270772,7 @@
           "resultsKey": null,
           "responseType": "text",
           "queryParams": [],
-          "line": 162,
+          "line": 172,
           "reference": [
             {
               "group": "listings.csv",
@@ -270463,7 +270791,7 @@
         }
       ],
       "sourceFile": "src/commands/listings.rs",
-      "line": 162
+      "line": 172
     },
     {
       "id": "guesty listings export-email",
@@ -271976,7 +272304,7 @@
           "resultsKey": null,
           "responseType": "auto",
           "queryParams": [],
-          "line": 194,
+          "line": 204,
           "reference": [
             {
               "group": "account-brands",
@@ -272169,7 +272497,7 @@
         }
       ],
       "sourceFile": "src/commands/listings.rs",
-      "line": 194
+      "line": 204
     },
     {
       "id": "guesty listings get-payment-provider <id>",
@@ -272213,7 +272541,7 @@
               "cliOption": null
             }
           ],
-          "line": 158,
+          "line": 168,
           "reference": [
             {
               "group": "listings",
@@ -273261,7 +273589,7 @@
         }
       ],
       "sourceFile": "src/commands/listings.rs",
-      "line": 158
+      "line": 168
     },
     {
       "id": "guesty listings list",
@@ -278065,6 +278393,334 @@
       ],
       "sourceFile": "src/commands/listings.rs",
       "line": 18
+    },
+    {
+      "id": "guesty listings set-base-price <id>",
+      "rootAction": false,
+      "name": "set-base-price",
+      "syntax": "set-base-price <id>",
+      "fullCommand": "guesty listings set-base-price <id>",
+      "description": "Set a listing's manual PriceOptimizer base price (paid add-on)",
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "id",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--base-price <amount>",
+          "description": "Base price in the listing's currency (at least 1)",
+          "required": true,
+          "defaultValue": null,
+          "line": 161
+        }
+      ],
+      "inputCapabilities": {
+        "supportsDataOption": false,
+        "supportsTextOption": false,
+        "supportsDataFileOption": false,
+        "supportsStdinFlag": false,
+        "readsJsonFromStdin": false,
+        "readsTextFromStdin": false,
+        "writesToOutputFile": false
+      },
+      "requests": [
+        {
+          "helper": "guestyFetch",
+          "api": "open-api",
+          "method": "PATCH",
+          "path": "/v1/dynamic-pricing/listings/{param}/base-price",
+          "dynamicPath": false,
+          "paginated": false,
+          "resultsKey": null,
+          "responseType": "auto",
+          "queryParams": [],
+          "line": 159,
+          "reference": [
+            {
+              "group": "add-on-guesty-priceoptimizer",
+              "title": "Update listing base price",
+              "slug": "dynamicpricinglistingbasepriceupdate",
+              "docsUrl": "https://open-api-docs.guesty.com/reference/dynamicpricinglistingbasepriceupdate",
+              "parameters": [
+                {
+                  "name": "listingId",
+                  "required": true,
+                  "in": "path",
+                  "description": "ID of the listing to update, for example `6c9ca46f3da70f13f5cb2e01`.",
+                  "schema": {
+                    "example": "6c9ca46f3da70f13f5cb2e01",
+                    "type": "string"
+                  },
+                  "type": "string",
+                  "enum": null,
+                  "default": null,
+                  "example": "6c9ca46f3da70f13f5cb2e01"
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "contentType": "application/json",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "basePrice": {
+                      "type": "number",
+                      "minimum": 1,
+                      "description": "Manual base price for the dynamic pricing strategy, in the listing currency. Minimum 1; no currency conversion is applied.",
+                      "example": 199
+                    }
+                  },
+                  "required": [
+                    "basePrice"
+                  ]
+                }
+              },
+              "responses": {
+                "202": {
+                  "description": "Base price saved and suggested prices recalculated. The response body confirms the saved base price and the listing setup state it affects.",
+                  "contentType": "application/json",
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "listingId": {
+                        "type": "string",
+                        "description": "ID of the listing.",
+                        "example": "6c9ca46f3da70f13f5cb2e01"
+                      },
+                      "basePrice": {
+                        "type": "number",
+                        "description": "Base price now in effect for the listing in Guesty PriceOptimizer. Equals the `basePrice` you sent.",
+                        "example": 199
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "Currency code of the listing. The base price is in this currency.",
+                        "example": "USD"
+                      },
+                      "source": {
+                        "enum": [
+                          "HISTORICAL",
+                          "MARKET",
+                          "MANUAL"
+                        ],
+                        "type": "string",
+                        "description": "Where the base price comes from after the call. Always `MANUAL`, because this endpoint sets a manual base price.",
+                        "example": "MANUAL"
+                      },
+                      "isUnlocked": {
+                        "type": "boolean",
+                        "description": "`true` when the listing is managed locally and doesn't follow the base price settings of its portfolio group. Always `true` after this call.",
+                        "example": true
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "Status of the listing in Guesty PriceOptimizer: `ENABLED` (prices are pushed to the calendar), `DISABLED` (turned off), `ELIGIBLE` (can be turned on), `CREATED` (not yet evaluated for eligibility) or `NON_ELIGIBLE` (not eligible; rejected with 400, never returned in a 202 response). For `DISABLED`, `ELIGIBLE` and `CREATED`, the base price and suggested prices are saved but not pushed to the calendar.",
+                        "enum": [
+                          "CREATED",
+                          "ELIGIBLE",
+                          "NON_ELIGIBLE",
+                          "ENABLED",
+                          "DISABLED"
+                        ],
+                        "example": "ENABLED"
+                      }
+                    },
+                    "required": [
+                      "listingId",
+                      "basePrice",
+                      "currency",
+                      "source",
+                      "isUnlocked",
+                      "status"
+                    ]
+                  }
+                },
+                "400": {
+                  "description": "The listing is a child unit of a multi-unit (MTL) listing, the listing is not eligible (`NON_ELIGIBLE`), or `basePrice` is missing, isn't a number, or is less than 1.",
+                  "contentType": "application/json",
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "description": "Details of the failed request.",
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "description": "Short name of the error, for example `Bad Request`.",
+                                "example": "Bad Request"
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                "example": "VALIDATION_FAILED"
+                              },
+                              "status": {
+                                "type": "integer",
+                                "description": "HTTP status code.",
+                                "example": 400
+                              },
+                              "data": {
+                                "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ],
+                                "example": [
+                                  "basePrice must not be less than 1"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "status"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "error"
+                    ]
+                  }
+                },
+                "404": {
+                  "description": "The listing has no dynamic pricing setup.",
+                  "contentType": "application/json",
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "description": "Details of the failed request.",
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "description": "Short name of the error, for example `Bad Request`.",
+                                "example": "Bad Request"
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                "example": "VALIDATION_FAILED"
+                              },
+                              "status": {
+                                "type": "integer",
+                                "description": "HTTP status code.",
+                                "example": 400
+                              },
+                              "data": {
+                                "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ],
+                                "example": [
+                                  "basePrice must not be less than 1"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "status"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "error"
+                    ]
+                  }
+                },
+                "500": {
+                  "description": "The suggested prices could not be recalculated. The base price was already saved, and the recalculation is queued to run again. Repeating the same request is safe.",
+                  "contentType": "application/json",
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "description": "Details of the failed request.",
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "description": "Short name of the error, for example `Bad Request`.",
+                                "example": "Bad Request"
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Error code: `VALIDATION_FAILED` for 400 responses and `INTERNAL_SERVER_ERROR` for 500 responses.",
+                                "example": "VALIDATION_FAILED"
+                              },
+                              "status": {
+                                "type": "integer",
+                                "description": "HTTP status code.",
+                                "example": 400
+                              },
+                              "data": {
+                                "description": "Details of the error: a message, or a list of messages when request validation fails.",
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ],
+                                "example": [
+                                  "basePrice must not be less than 1"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "status"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "error"
+                    ]
+                  }
+                }
+              },
+              "deprecated": false
+            }
+          ]
+        }
+      ],
+      "sourceFile": "src/commands/listings.rs",
+      "line": 159
     },
     {
       "id": "guesty listings set-custom-fields <id>",
@@ -379214,20 +379870,12 @@
   ],
   "referenceCoverage": {
     "referenceFile": "api-spec.json",
-    "implementedUniqueEndpoints": 381,
-    "implementedReferenceEndpoints": 382,
+    "implementedUniqueEndpoints": 382,
+    "implementedReferenceEndpoints": 383,
     "referenceEndpoints": 383,
-    "implementedGroups": 67,
+    "implementedGroups": 68,
     "referenceGroups": 68,
-    "missingImplementedEndpoints": [
-      {
-        "group": "add-on-guesty-priceoptimizer",
-        "method": "PATCH",
-        "path": "/v1/dynamic-pricing/listings/{listingId}/base-price",
-        "title": "Update listing base price",
-        "slug": "dynamicpricinglistingbasepriceupdate"
-      }
-    ],
+    "missingImplementedEndpoints": [],
     "groups": [
       {
         "group": "properties-api",
@@ -379500,6 +380148,11 @@
         "referenceEndpoints": 1
       },
       {
+        "group": "add-on-guesty-priceoptimizer",
+        "implementedEndpoints": 1,
+        "referenceEndpoints": 1
+      },
+      {
         "group": "airbnb-resolutions-center",
         "implementedEndpoints": 1,
         "referenceEndpoints": 1
@@ -379562,11 +380215,6 @@
       {
         "group": "webhooks-v2",
         "implementedEndpoints": 1,
-        "referenceEndpoints": 1
-      },
-      {
-        "group": "add-on-guesty-priceoptimizer",
-        "implementedEndpoints": 0,
         "referenceEndpoints": 1
       }
     ]

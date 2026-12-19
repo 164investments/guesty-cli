@@ -220,6 +220,10 @@ contract("listing search normalizes fields and preserves supported filters", ["l
 });
 contract("listing get uses space-delimited field selection", ["listings", "get", "listing", "--fields", "id,title,address"], "/v1/listings/listing", { fields: "id title address" });
 for (const command of ["payment-provider", "get-payment-provider"]) contract(`listing ${command} uses a separate query object`, ["listings", command, "listing"], "/v1/listings/listing", { fields: "paymentProviderId" });
+contract("listing base price patches the manual PriceOptimizer price", ["listings", "set-base-price", "listing", "--base-price", "199.5"], "/v1/dynamic-pricing/listings/listing/base-price", {}, { basePrice: 199.5 }, "PATCH");
+invalid("listing base price must be at least 1", ["listings", "set-base-price", "listing", "--base-price", "0.5"], /--base-price must be a number at least 1/);
+invalid("listing base price must be a number", ["listings", "set-base-price", "listing", "--base-price", "cheap"], /--base-price must be a number/);
+invalid("listing base price is required", ["listings", "set-base-price", "listing"], /--base-price/);
 invalid("listing search rejects contradictory status filters", ["listings", "list", "--active", "--inactive"], /only one/);
 invalid("listing search rejects invalid pagination", ["listings", "list", "--limit", "10bad"], /integer/);
 
