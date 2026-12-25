@@ -325,6 +325,12 @@ const basicFeeBody = { cleaningFee: { value: { multiplier: "PER_STAY", formula: 
 contract("basic fees set replaces fees and can update sub-units", ["basic-fees", "set", "listing", "--update-sub-units", "--data", JSON.stringify(basicFeeBody)], "/v1/basic-fees/listings/listing", { shouldUpdateSubUnits: true }, basicFeeBody, "PUT");
 invalid("basic fees set requires channelConfigurations", ["basic-fees", "set", "listing", "--data", JSON.stringify({ cleaningFee: basicFeeBody.cleaningFee })], /channelConfigurations as an array/);
 invalid("basic fees set allows only PER_STAY percentages", ["basic-fees", "set", "listing", "--data", JSON.stringify({ channelConfigurations: [], cleaningFee: { value: { multiplier: "PER_NIGHT", formula: 5, valueType: "PERCENTAGE" } } })], /PER_STAY for a PERCENTAGE/);
+contract("additional fee listings reads an account fee's listings", ["additional-fees", "listings", "fee"], "/v1/additional-fees/fee/listings");
+contract("additional fee assign-listings posts the listing IDs", ["additional-fees", "assign-listings", "fee", "--listing", reservationId, "--listing", "000000000000000000000001"], "/v1/additional-fees/fee/listings/assign", {}, { listingIds: [reservationId, "000000000000000000000001"] });
+contract("additional fee unassign-listings posts the listing IDs", ["fees", "unassign-listings", "fee", "--listing", secondId], "/v1/additional-fees/fee/listings/unassign", {}, { listingIds: [secondId] });
+invalid("additional fee assign-listings requires a listing", ["additional-fees", "assign-listings", "fee"], /at least one --listing/);
+invalid("additional fee assign-listings requires 24-hex listing IDs", ["additional-fees", "assign-listings", "fee", "--listing", "listing"], /24-character hex listing ID/);
+invalid("additional fee unassign-listings rejects repeated listing IDs", ["additional-fees", "unassign-listings", "fee", "--listing", secondId, "--listing", secondId], /must be unique/);
 
 const commission = { channel: "bookingCom", source: "bookingCom", commission: { value: 15, of: ["ACCOMMODATION_FARE", "CLEANING_FEE"] }, tax: 7, isPreDeduct: true };
 contract("channel commission v2 reads account entries", ["channel-commission", "account-v2"], "/v1/channel-commissions-v2/account");

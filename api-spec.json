@@ -226,51 +226,80 @@
   "additional-fees": [
     {
       "method": "DELETE",
-      "path": "/v1/additional-fees/{id}",
-      "title": "Delete existing additional fee",
-      "slug": "delete_additional-fees-id"
+      "path": "/v1/additional-fees/{additionalFeeId}",
+      "title": "Delete additional fee",
+      "slug": "additionalfeesopenapicontroller_deleteitem",
+      "operationId": "AdditionalFeesOpenApiController_deleteItem"
     },
     {
       "method": "PATCH",
-      "path": "/v1/additional-fees/{id}",
-      "title": "Update existing additional fee",
-      "slug": "patch_additional-fees-id"
+      "path": "/v1/additional-fees/{additionalFeeId}",
+      "title": "Update additional fee",
+      "slug": "additionalfeesopenapicontroller_updateitem",
+      "operationId": "AdditionalFeesOpenApiController_updateItem"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings",
+      "title": "[Beta] List assigned listings for account fee",
+      "slug": "additionalfeesopenapicontroller_getassignedlistings",
+      "operationId": "AdditionalFeesOpenApiController_getAssignedListings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings/assign",
+      "title": "[Beta] Assign listings to account fee",
+      "slug": "additionalfeesopenapicontroller_assignlistings",
+      "operationId": "AdditionalFeesOpenApiController_assignListings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings/unassign",
+      "title": "[Beta] Unassign listings from account fee",
+      "slug": "additionalfeesopenapicontroller_unassignlistings",
+      "operationId": "AdditionalFeesOpenApiController_unassignListings"
     },
     {
       "method": "GET",
       "path": "/v1/additional-fees/account",
-      "title": "Get list of additional fees for account",
-      "slug": "get_additional-fees-account"
+      "title": "List account additional fees",
+      "slug": "additionalfeesopenapicontroller_getaccountitems",
+      "operationId": "AdditionalFeesOpenApiController_getAccountItems"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/account",
-      "title": "Create additional fee on account level",
-      "slug": "post_additional-fees-account"
+      "title": "Create account additional fee",
+      "slug": "additionalfeesopenapicontroller_createaccountitem",
+      "operationId": "AdditionalFeesOpenApiController_createAccountItem"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/inquiries/{inquiryId}/upsells",
-      "title": "Add upsell fee to inquiry rate plans quotes [Beta]",
-      "slug": "post_additional-fees-inquiries-inquiryid-upsells"
+      "title": "Update upsell fees on inquiry quotes",
+      "slug": "additionalfeesopenapicontroller_addinquiryupsells",
+      "operationId": "AdditionalFeesOpenApiController_addInquiryUpsells"
     },
     {
       "method": "GET",
       "path": "/v1/additional-fees/listing/{listingId}",
-      "title": "Get list of additional fees for listing",
-      "slug": "get_additional-fees-listing-listingid"
+      "title": "List listing additional fees",
+      "slug": "additionalfeesopenapicontroller_getlistingitems",
+      "operationId": "AdditionalFeesOpenApiController_getListingItems"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/listing/{listingId}",
-      "title": "Create additional fee on listing level",
-      "slug": "post_additional-fees-listing-listingid"
+      "title": "Create listing additional fee",
+      "slug": "additionalfeesopenapicontroller_createlistingitem",
+      "operationId": "AdditionalFeesOpenApiController_createListingItem"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/quotes/{quoteId}/amount",
-      "title": "Calculate additional fee amount for quote [Beta]",
-      "slug": "post_additional-fees-quotes-quoteid-amount"
+      "title": "Get additional-fee amounts for quote",
+      "slug": "additionalfeesopenapicontroller_computequoteamounts",
+      "operationId": "AdditionalFeesOpenApiController_computeQuoteAmounts"
     }
   ],
   "address": [
@@ -394,7 +423,7 @@
     {
       "method": "PUT",
       "path": "/v1/basic-fees/listings/{listingId}",
-      "title": "Update listing basic fees",
+      "title": "Upsert listing basic fees",
       "slug": "openapibasicfeescontroller_upsert",
       "operationId": "OpenApiBasicFeesController_upsert"
     },
@@ -507,42 +536,42 @@
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/account",
-      "title": "Get account level channel commission",
+      "title": "List account level channel commissions",
       "slug": "channelcommissionsopenapicontroller_getaccountlevelchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getAccountLevelChannelCommissions"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/account",
-      "title": "Update or create account level channel commission",
+      "title": "Update account level channel commission",
       "slug": "channelcommissionsopenapicontroller_updatechannelcommissionaccountlevel",
       "operationId": "ChannelCommissionsOpenApiController_updateChannelCommissionAccountLevel"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/reservations/{reservationId}",
-      "title": "[Beta] Update reservation channel commission",
+      "title": "Update reservation channel commission",
       "slug": "channelcommissionsopenapicontroller_updatereservationchannelcommission",
       "operationId": "ChannelCommissionsOpenApiController_updateReservationChannelCommission"
     },
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}",
-      "title": "Get listing level channel commission",
+      "title": "List listing level channel commissions",
       "slug": "channelcommissionsopenapicontroller_getlistinglevelchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getListingLevelChannelCommissions"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}",
-      "title": "Update or create listing level channel commission",
+      "title": "Update listing level channel commission",
       "slug": "channelcommissionsopenapicontroller_updatechannelcommission",
       "operationId": "ChannelCommissionsOpenApiController_updateChannelCommission"
     },
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}/actual",
-      "title": "Get effective listing channel commissions",
+      "title": "List effective listing channel commissions",
       "slug": "channelcommissionsopenapicontroller_getlistingactualchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getListingActualChannelCommissions"
     },
@@ -1379,7 +1408,7 @@
     {
       "method": "GET",
       "path": "/v1/price-adjustments/adjustable-line-items/{reservationId}",
-      "title": "Get adjustable line items for a reservation",
+      "title": "List adjustable line items for reservation",
       "slug": "priceadjustmentscontroller_getadjustablelineitems",
       "operationId": "PriceAdjustmentsController_getAdjustableLineItems"
     },
@@ -1393,7 +1422,7 @@
     {
       "method": "GET",
       "path": "/v1/price-adjustments/total-amount/{id}",
-      "title": "Get all total amount price adjustments for a reservation",
+      "title": "List total amount price adjustments",
       "slug": "priceadjustmentscontroller_getalltotalamountpriceadjustment",
       "operationId": "PriceAdjustmentsController_getAllTotalAmountPriceAdjustment"
     }
@@ -2610,14 +2639,14 @@
     {
       "method": "GET",
       "path": "/v1/taxes/account",
-      "title": "Get account level taxes",
+      "title": "List account level taxes",
       "slug": "openapitaxescontroller_getaccountleveltaxes",
       "operationId": "OpenApiTaxesController_getAccountLevelTaxes"
     },
     {
       "method": "PUT",
       "path": "/v1/taxes/level-configurations",
-      "title": "Create or update tax level configuration",
+      "title": "Update tax level configuration",
       "slug": "taxeslevelconfigurationscontroller_upserttaxeslevelconfigurationsopenapi",
       "operationId": "TaxesLevelConfigurationsController_upsertTaxesLevelConfigurationsOpenApi"
     },
@@ -2631,14 +2660,14 @@
     {
       "method": "GET",
       "path": "/v1/taxes/unit-type/{id}",
-      "title": "Get unit type (parent unit) level taxes",
+      "title": "List unit type (parent unit) level taxes",
       "slug": "openapitaxescontroller_getunittypeleveltaxes",
       "operationId": "OpenApiTaxesController_getUnitTypeLevelTaxes"
     },
     {
       "method": "GET",
       "path": "/v1/taxes/unit-type/{id}/actual",
-      "title": "Get actual taxes of unit type (parent unit level)",
+      "title": "List actual taxes of unit type",
       "slug": "openapitaxescontroller_getunittypeactualtaxes",
       "operationId": "OpenApiTaxesController_getUnitTypeActualTaxes"
     }

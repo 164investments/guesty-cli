@@ -1,9 +1,52 @@
 //! Port of src/commands/additional-fees.ts.
 
+use crate::bail;
 use crate::cli::Command;
 use crate::client::{Fetch, Params, get, guesty_fetch};
+use crate::commands::query_options::{collect, empty_list};
+use crate::error::Result;
+use crate::json::Json;
 use crate::output::print;
 use crate::stdin;
+
+/// The `listingIds` body of the [Beta] assign and unassign operations: one or
+/// more unique 24-hex listing IDs (`000000000000000000000001` means every listing).
+fn listing_ids_body(listings: &[String]) -> Result<Json> {
+    if listings.is_empty() {
+        bail!("Give at least one --listing.");
+    }
+    let mut ids: Vec<Json> = Vec::with_capacity(listings.len());
+    for (index, id) in listings.iter().enumerate() {
+        if id.len() != 24 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            bail!("--listing must be a 24-character hex listing ID (000000000000000000000001 for all listings).");
+        }
+        if listings[..index].contains(id) {
+            bail!("--listing IDs must be unique.");
+        }
+        ids.push(Json::String(id.clone()));
+    }
+    let mut body = crate::json::Map::new();
+    body.insert("listingIds".to_string(), Json::Array(ids));
+    Ok(Json::Object(body))
+}
+
+/// `assign-listings` / `unassign-listings`: POST the listing IDs to `action`.
+fn listing_assignment(spec: &str, description: &str, action: &'static str) -> Command {
+    Command::new(spec)
+        .description(description)
+        .required_option_parsed(
+            "--listing <id>",
+            "Listing ID; repeat for more (000000000000000000000001 for all listings)",
+            collect,
+            empty_list(),
+        )
+        .action(move |c| {
+            let body = listing_ids_body(c.opts.list("listing"))?;
+            let path = format!("/v1/additional-fees/{}/listings/{action}", c.arg(0));
+            print(&guesty_fetch(&path, Fetch::json("POST", body))?);
+            Ok(())
+        })
+}
 
 /// A `--data`-or-stdin command that sends its JSON body to `path(id)`.
 fn body_command(spec: &str, description: &str, method: &'static str, path: fn(&crate::cli::Call) -> String) -> Command {
@@ -45,6 +88,25 @@ pub fn command() -> Command {
             print(&guesty_fetch(&format!("/v1/additional-fees/{}", c.arg(0)), Fetch::method("DELETE"))?);
             Ok(())
         }))
+        // --- [Beta] Account-level fee listing assignments ---
+        .command(
+            Command::new("listings <additionalFeeId>")
+                .description("[Beta] List the listings an account-level fee is assigned to")
+                .action(|c| {
+                    print(&get(&format!("/v1/additional-fees/{}/listings", c.arg(0)), Params::new())?);
+                    Ok(())
+                }),
+        )
+        .command(listing_assignment(
+            "assign-listings <additionalFeeId>",
+            "[Beta] Assign listings to an account-level fee",
+            "assign",
+        ))
+        .command(listing_assignment(
+            "unassign-listings <additionalFeeId>",
+            "[Beta] Unassign listings from an account-level fee",
+            "unassign",
+        ))
         // --- Quote & inquiry ---
         .command(body_command(
             "calculate <quoteId>",
