@@ -12,41 +12,41 @@
     {
       "method": "GET",
       "path": "/v1/accounting-api/categories",
-      "title": "Get categories list",
+      "title": "List categories",
       "slug": "categoriescontroller_getcategories",
       "operationId": "CategoriesController_getCategories"
     },
     {
       "method": "GET",
       "path": "/v1/accounting-api/journal-entries",
-      "title": "Get recognized journal entries",
+      "title": "Search recognized journal entries",
       "slug": "journalentriescontroller_getrecognized",
       "operationId": "JournalEntriesController_getRecognized"
     },
     {
       "method": "GET",
       "path": "/v1/accounting-api/journal-entries/all",
-      "title": "Get all journal entries",
+      "title": "Search all journal entries",
       "slug": "journalentriescontroller_getall",
       "operationId": "JournalEntriesController_getAll"
     },
     {
       "method": "GET",
-      "path": "/v1/accounting-api/owners/{id}/working-capital",
+      "path": "/v1/accounting-api/owners/{ownerId}/working-capital",
       "title": "Get owner working capital",
       "slug": "ownerscontroller_retrieve",
       "operationId": "OwnersController_retrieve"
     },
     {
       "method": "PUT",
-      "path": "/v1/accounting-api/owners/{id}/working-capital",
+      "path": "/v1/accounting-api/owners/{ownerId}/working-capital",
       "title": "Update owner working capital",
       "slug": "ownerscontroller_update",
       "operationId": "OwnersController_update"
     },
     {
       "method": "GET",
-      "path": "/v1/accounting-api/reservations/{id}/balance",
+      "path": "/v1/accounting-api/reservations/{reservationId}/balance",
       "title": "Get folio balances",
       "slug": "reservationscontroller_foliobalances",
       "operationId": "ReservationsController_folioBalances"
@@ -62,8 +62,8 @@
     },
     {
       "method": "GET",
-      "path": "/v1/accounting-api/disbursements/{id}",
-      "title": "Get a disbursement by ID",
+      "path": "/v1/accounting-api/disbursements/{disbursementId}",
+      "title": "Get disbursement by ID",
       "slug": "disbursementscontroller_getdisbursementbyid",
       "operationId": "DisbursementsController_getDisbursementById"
     },
@@ -119,54 +119,187 @@
       "operationId": "accountsGet"
     }
   ],
+  "add-on-accounting": [
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models",
+      "title": "List business models (v2)",
+      "slug": "businessmodelsv2list",
+      "operationId": "businessModelsV2List"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/business-models",
+      "title": "Create business model (v2)",
+      "slug": "businessmodelsv2create",
+      "operationId": "businessModelsV2Create"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}",
+      "title": "Get business model (v2)",
+      "slug": "businessmodelsv2get",
+      "operationId": "businessModelsV2Get"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}",
+      "title": "Update business model (v2)",
+      "slug": "businessmodelsv2update",
+      "operationId": "businessModelsV2Update"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}/reservation-history",
+      "title": "List reservations processed by version (v2)",
+      "slug": "businessmodelsv2reservationhistorylist",
+      "operationId": "businessModelsV2ReservationHistoryList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/business-models/{businessModelId}/versions",
+      "title": "List business model versions (v2)",
+      "slug": "businessmodelsv2versionslist",
+      "operationId": "businessModelsV2VersionsList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/pillars",
+      "title": "List pillars (v2)",
+      "slug": "pillarsv2batchlist",
+      "operationId": "pillarsV2BatchList"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/pillars/{pillarId}",
+      "title": "Get pillar by id (v2)",
+      "slug": "pillarsv2get",
+      "operationId": "pillarsV2Get"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/business-models-api/v2/pillars/{pillarId}",
+      "title": "Update pillar (v2)",
+      "slug": "pillarsv2update",
+      "operationId": "pillarsV2Update"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/business-models-api/v2/reservations/{reservationId}",
+      "title": "Get reservation business model (v2)",
+      "slug": "reservationsv2businessmodelget",
+      "operationId": "reservationsV2BusinessModelGet"
+    }
+  ],
+  "add-on-expenses": [
+    {
+      "method": "GET",
+      "path": "/v1/expenses-api/expense-rules",
+      "title": "List expense rules",
+      "slug": "expenserulescontroller_getexpenserules",
+      "operationId": "ExpenseRulesController_getExpenseRules"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/expenses-api/expense-rules",
+      "title": "Create expense rule",
+      "slug": "expenserulescontroller_createexpenserule",
+      "operationId": "ExpenseRulesController_createExpenseRule"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/expenses-api/expense-rules/{id}",
+      "title": "Get expense rule by ID",
+      "slug": "expenserulescontroller_getexpenserulebyid",
+      "operationId": "ExpenseRulesController_getExpenseRuleById"
+    }
+  ],
+  "add-on-guesty-priceoptimizer": [
+    {
+      "method": "PATCH",
+      "path": "/v1/dynamic-pricing/listings/{listingId}/base-price",
+      "title": "Update listing base price",
+      "slug": "dynamicpricinglistingbasepriceupdate",
+      "operationId": "dynamicPricingListingBasePriceUpdate"
+    }
+  ],
   "additional-fees": [
     {
       "method": "DELETE",
-      "path": "/v1/additional-fees/{id}",
-      "title": "Delete existing additional fee",
-      "slug": "delete_additional-fees-id"
+      "path": "/v1/additional-fees/{additionalFeeId}",
+      "title": "Delete additional fee",
+      "slug": "additionalfeesopenapicontroller_deleteitem",
+      "operationId": "AdditionalFeesOpenApiController_deleteItem"
     },
     {
       "method": "PATCH",
-      "path": "/v1/additional-fees/{id}",
-      "title": "Update existing additional fee",
-      "slug": "patch_additional-fees-id"
+      "path": "/v1/additional-fees/{additionalFeeId}",
+      "title": "Update additional fee",
+      "slug": "additionalfeesopenapicontroller_updateitem",
+      "operationId": "AdditionalFeesOpenApiController_updateItem"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings",
+      "title": "[Beta] List assigned listings for account fee",
+      "slug": "additionalfeesopenapicontroller_getassignedlistings",
+      "operationId": "AdditionalFeesOpenApiController_getAssignedListings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings/assign",
+      "title": "[Beta] Assign listings to account fee",
+      "slug": "additionalfeesopenapicontroller_assignlistings",
+      "operationId": "AdditionalFeesOpenApiController_assignListings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/additional-fees/{additionalFeeId}/listings/unassign",
+      "title": "[Beta] Unassign listings from account fee",
+      "slug": "additionalfeesopenapicontroller_unassignlistings",
+      "operationId": "AdditionalFeesOpenApiController_unassignListings"
     },
     {
       "method": "GET",
       "path": "/v1/additional-fees/account",
-      "title": "Get list of additional fees for account",
-      "slug": "get_additional-fees-account"
+      "title": "List account additional fees",
+      "slug": "additionalfeesopenapicontroller_getaccountitems",
+      "operationId": "AdditionalFeesOpenApiController_getAccountItems"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/account",
-      "title": "Create additional fee on account level",
-      "slug": "post_additional-fees-account"
+      "title": "Create account additional fee",
+      "slug": "additionalfeesopenapicontroller_createaccountitem",
+      "operationId": "AdditionalFeesOpenApiController_createAccountItem"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/inquiries/{inquiryId}/upsells",
-      "title": "Add upsell fee to inquiry rate plans quotes [Beta]",
-      "slug": "post_additional-fees-inquiries-inquiryid-upsells"
+      "title": "Update upsell fees on inquiry quotes",
+      "slug": "additionalfeesopenapicontroller_addinquiryupsells",
+      "operationId": "AdditionalFeesOpenApiController_addInquiryUpsells"
     },
     {
       "method": "GET",
       "path": "/v1/additional-fees/listing/{listingId}",
-      "title": "Get list of additional fees for listing",
-      "slug": "get_additional-fees-listing-listingid"
+      "title": "List listing additional fees",
+      "slug": "additionalfeesopenapicontroller_getlistingitems",
+      "operationId": "AdditionalFeesOpenApiController_getListingItems"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/listing/{listingId}",
-      "title": "Create additional fee on listing level",
-      "slug": "post_additional-fees-listing-listingid"
+      "title": "Create listing additional fee",
+      "slug": "additionalfeesopenapicontroller_createlistingitem",
+      "operationId": "AdditionalFeesOpenApiController_createListingItem"
     },
     {
       "method": "POST",
       "path": "/v1/additional-fees/quotes/{quoteId}/amount",
-      "title": "Calculate additional fee amount for quote [Beta]",
-      "slug": "post_additional-fees-quotes-quoteid-amount"
+      "title": "Get additional-fee amounts for quote",
+      "slug": "additionalfeesopenapicontroller_computequoteamounts",
+      "operationId": "AdditionalFeesOpenApiController_computeQuoteAmounts"
     }
   ],
   "address": [
@@ -290,7 +423,7 @@
     {
       "method": "PUT",
       "path": "/v1/basic-fees/listings/{listingId}",
-      "title": "Update listing basic fees",
+      "title": "Upsert listing basic fees",
       "slug": "openapibasicfeescontroller_upsert",
       "operationId": "OpenApiBasicFeesController_upsert"
     },
@@ -403,42 +536,42 @@
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/account",
-      "title": "Get account level channel commission",
+      "title": "List account level channel commissions",
       "slug": "channelcommissionsopenapicontroller_getaccountlevelchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getAccountLevelChannelCommissions"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/account",
-      "title": "Update or create account level channel commission",
+      "title": "Update account level channel commission",
       "slug": "channelcommissionsopenapicontroller_updatechannelcommissionaccountlevel",
       "operationId": "ChannelCommissionsOpenApiController_updateChannelCommissionAccountLevel"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/reservations/{reservationId}",
-      "title": "[Beta] Update reservation channel commission",
+      "title": "Update reservation channel commission",
       "slug": "channelcommissionsopenapicontroller_updatereservationchannelcommission",
       "operationId": "ChannelCommissionsOpenApiController_updateReservationChannelCommission"
     },
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}",
-      "title": "Get listing level channel commission",
+      "title": "List listing level channel commissions",
       "slug": "channelcommissionsopenapicontroller_getlistinglevelchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getListingLevelChannelCommissions"
     },
     {
       "method": "PUT",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}",
-      "title": "Update or create listing level channel commission",
+      "title": "Update listing level channel commission",
       "slug": "channelcommissionsopenapicontroller_updatechannelcommission",
       "operationId": "ChannelCommissionsOpenApiController_updateChannelCommission"
     },
     {
       "method": "GET",
       "path": "/v1/channel-commissions-v2/unit-type/{unitTypeId}/actual",
-      "title": "Get effective listing channel commissions",
+      "title": "List effective listing channel commissions",
       "slug": "channelcommissionsopenapicontroller_getlistingactualchannelcommissions",
       "operationId": "ChannelCommissionsOpenApiController_getListingActualChannelCommissions"
     },
@@ -551,7 +684,7 @@
     {
       "method": "POST",
       "path": "/v1/expenses-api/expenses/{id}/attachments",
-      "title": "Add attachments to expense",
+      "title": "Add attachments to expense.\n**Note**: PDFs attached via the Open API cannot be previewed in your Guesty dashboard.",
       "slug": "expensescontroller_addattachments",
       "operationId": "ExpensesController_addAttachments"
     },
@@ -1275,7 +1408,7 @@
     {
       "method": "GET",
       "path": "/v1/price-adjustments/adjustable-line-items/{reservationId}",
-      "title": "Get adjustable line items for a reservation",
+      "title": "List adjustable line items for reservation",
       "slug": "priceadjustmentscontroller_getadjustablelineitems",
       "operationId": "PriceAdjustmentsController_getAdjustableLineItems"
     },
@@ -1289,7 +1422,7 @@
     {
       "method": "GET",
       "path": "/v1/price-adjustments/total-amount/{id}",
-      "title": "Get all total amount price adjustments for a reservation",
+      "title": "List total amount price adjustments",
       "slug": "priceadjustmentscontroller_getalltotalamountpriceadjustment",
       "operationId": "PriceAdjustmentsController_getAllTotalAmountPriceAdjustment"
     }
@@ -1781,7 +1914,7 @@
     {
       "method": "GET",
       "path": "/v1/reservations",
-      "title": "List reservations",
+      "title": "[DEPRECATED] List reservations",
       "slug": "reservationsv2list",
       "operationId": "reservationsV2List",
       "deprecated": true
@@ -1789,15 +1922,50 @@
     {
       "method": "POST",
       "path": "/v1/reservations",
-      "title": "Create a reservation",
+      "title": "[DEPRECATED] Create a reservation",
       "slug": "reservationsv2create",
       "operationId": "reservationsV2Create",
       "deprecated": true
     },
     {
       "method": "GET",
+      "path": "/v1/reservations-v3/{reservationId}/guests",
+      "title": "List reservation guest refs",
+      "slug": "reservationguestslistopenapicontroller_getguests",
+      "operationId": "ReservationGuestsListOpenApiController_getGuests"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/reservations-v3/{reservationId}/guests/assign",
+      "title": "Assign a guest to a reservation",
+      "slug": "reservationguestsassignopenapicontroller_assignguest",
+      "operationId": "ReservationGuestsAssignOpenApiController_assignGuest"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/reservations-v3/{reservationId}/guests/unassign",
+      "title": "Unassign a guest from a reservation",
+      "slug": "reservationguestsunassignopenapicontroller_unassignguest",
+      "operationId": "ReservationGuestsUnassignOpenApiController_unassignGuest"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/reservations-v3/{reservationId}/property-lock",
+      "title": "Unlock reservation property",
+      "slug": "reservationsopenapicontroller_unlockproperty",
+      "operationId": "ReservationsOpenApiController_unlockProperty"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/reservations-v3/{reservationId}/property-lock",
+      "title": "Lock reservation property",
+      "slug": "reservationsopenapicontroller_lockproperty",
+      "operationId": "ReservationsOpenApiController_lockProperty"
+    },
+    {
+      "method": "GET",
       "path": "/v1/reservations/{id}",
-      "title": "Get a reservation",
+      "title": "[DEPRECATED] Get a reservation",
       "slug": "reservationsv2get",
       "operationId": "reservationsV2Get",
       "deprecated": true
@@ -1805,7 +1973,7 @@
     {
       "method": "PUT",
       "path": "/v1/reservations/{id}",
-      "title": "Update a reservation",
+      "title": "[DEPRECATED] Update a reservation",
       "slug": "reservationsv2update",
       "operationId": "reservationsV2Update",
       "deprecated": true
@@ -1813,7 +1981,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/approve",
-      "title": "Approve a pending booking request",
+      "title": "[DEPRECATED] Approve a pending booking request",
       "slug": "reservationsv2bookingrequestapprove",
       "operationId": "reservationsV2BookingRequestApprove",
       "deprecated": true
@@ -1821,7 +1989,7 @@
     {
       "method": "GET",
       "path": "/v1/reservations/{id}/custom-fields",
-      "title": "List a reservation's populated custom field values",
+      "title": "[DEPRECATED] List a reservation's populated custom field values",
       "slug": "reservationsv2customfieldlist",
       "operationId": "reservationsV2CustomFieldList",
       "deprecated": true
@@ -1829,7 +1997,7 @@
     {
       "method": "PUT",
       "path": "/v1/reservations/{id}/custom-fields",
-      "title": "Update a reservation's custom field values",
+      "title": "[DEPRECATED] Update a reservation's custom field values",
       "slug": "reservationsv2customfieldupdate",
       "operationId": "reservationsV2CustomFieldUpdate",
       "deprecated": true
@@ -1837,7 +2005,7 @@
     {
       "method": "GET",
       "path": "/v1/reservations/{id}/custom-fields/{field_id}",
-      "title": "Get a reservation's custom field value",
+      "title": "[DEPRECATED] Get a reservation's custom field value",
       "slug": "reservationsv2customfieldget",
       "operationId": "reservationsV2CustomFieldGet",
       "deprecated": true
@@ -1845,7 +2013,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/decline",
-      "title": "Decline a pending booking request",
+      "title": "[DEPRECATED] Decline a pending booking request",
       "slug": "reservationsv2bookingrequestdecline",
       "operationId": "reservationsV2BookingRequestDecline",
       "deprecated": true
@@ -1853,7 +2021,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/invoiceItems",
-      "title": "Create an invoice item",
+      "title": "[DEPRECATED] Create an invoice item",
       "slug": "reservationsv2invoiceitemscreate",
       "operationId": "reservationsV2InvoiceItemsCreate",
       "deprecated": true
@@ -1861,7 +2029,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/payments",
-      "title": "Record or process a reservation payment",
+      "title": "[DEPRECATED] Record or process a reservation payment",
       "slug": "reservationsv2paymentcreate",
       "operationId": "reservationsV2PaymentCreate",
       "deprecated": true
@@ -1869,7 +2037,7 @@
     {
       "method": "PUT",
       "path": "/v1/reservations/{id}/payments/{paymentId}",
-      "title": "Update or cancel a pending payment",
+      "title": "[DEPRECATED] Update or cancel a pending payment",
       "slug": "reservationsv2paymentupdate",
       "operationId": "reservationsV2PaymentUpdate",
       "deprecated": true
@@ -1877,7 +2045,7 @@
     {
       "method": "PATCH",
       "path": "/v1/reservations/{id}/payments/{paymentId}/cancel",
-      "title": "Cancel a pending or recorded payment",
+      "title": "[DEPRECATED] Cancel a pending or recorded payment",
       "slug": "reservationsv2paymentcancelupdate",
       "operationId": "reservationsV2PaymentCancelUpdate",
       "deprecated": true
@@ -1885,7 +2053,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/payments/{paymentId}/refund",
-      "title": "Refund a payment",
+      "title": "[DEPRECATED] Refund a payment",
       "slug": "reservationsv2paymentrefundcreate",
       "operationId": "reservationsV2PaymentRefundCreate",
       "deprecated": true
@@ -1893,7 +2061,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations/{id}/request-cancellation-sync",
-      "title": "Request an airbnb reservation cancellation",
+      "title": "[DEPRECATED] Request an airbnb reservation cancellation",
       "slug": "reservationsv2requestairbnbcancellationpost",
       "operationId": "reservationsV2RequestAirbnbCancellationPost",
       "deprecated": true
@@ -1901,7 +2069,7 @@
     {
       "method": "DELETE",
       "path": "/v1/reservations/{reservation_id}/custom-fields/{field_id}",
-      "title": "Delete a reservation's custom field value",
+      "title": "[DEPRECATED] Delete a reservation's custom field value",
       "slug": "reservationsv2customfielddelete",
       "operationId": "reservationsV2CustomFieldDelete",
       "deprecated": true
@@ -1972,6 +2140,20 @@
       "title": "Get reservations report by view id",
       "slug": "reservationsreportsopenapicontroller_getreportbyviewid",
       "operationId": "ReservationsReportsOpenApiController_getReportByViewId"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reservations-reports/{viewId}/csv",
+      "title": "Get reservations report as CSV by view id",
+      "slug": "reservationsreportsopenapicontroller_getreportbyviewidcsv",
+      "operationId": "ReservationsReportsOpenApiController_getReportByViewIdCsv"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reservations-reports/reservations/search",
+      "title": "Search Reservations",
+      "slug": "reservationsreportsopenapicontroller_searchreservations",
+      "operationId": "ReservationsReportsOpenApiController_searchReservations"
     }
   ],
   "reservations-v3": [
@@ -2141,7 +2323,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations.csv",
-      "title": "Download a reservation list as a CSV",
+      "title": "[DEPRECATED] Download a reservation list as a CSV",
       "slug": "reservationsv2listcsvdownload",
       "operationId": "reservationsV2ListCsvDownload",
       "deprecated": true
@@ -2151,7 +2333,7 @@
     {
       "method": "POST",
       "path": "/v1/reservations.email",
-      "title": "Email a reservation list",
+      "title": "[DEPRECATED] Email a reservation list",
       "slug": "reservationsv2listemailsend",
       "operationId": "reservationsV2ListEmailSend",
       "deprecated": true
@@ -2457,14 +2639,14 @@
     {
       "method": "GET",
       "path": "/v1/taxes/account",
-      "title": "Get account level taxes",
+      "title": "List account level taxes",
       "slug": "openapitaxescontroller_getaccountleveltaxes",
       "operationId": "OpenApiTaxesController_getAccountLevelTaxes"
     },
     {
       "method": "PUT",
       "path": "/v1/taxes/level-configurations",
-      "title": "Create or update tax level configuration",
+      "title": "Update tax level configuration",
       "slug": "taxeslevelconfigurationscontroller_upserttaxeslevelconfigurationsopenapi",
       "operationId": "TaxesLevelConfigurationsController_upsertTaxesLevelConfigurationsOpenApi"
     },
@@ -2478,14 +2660,14 @@
     {
       "method": "GET",
       "path": "/v1/taxes/unit-type/{id}",
-      "title": "Get unit type (parent unit) level taxes",
+      "title": "List unit type (parent unit) level taxes",
       "slug": "openapitaxescontroller_getunittypeleveltaxes",
       "operationId": "OpenApiTaxesController_getUnitTypeLevelTaxes"
     },
     {
       "method": "GET",
       "path": "/v1/taxes/unit-type/{id}/actual",
-      "title": "Get actual taxes of unit type (parent unit level)",
+      "title": "List actual taxes of unit type",
       "slug": "openapitaxescontroller_getunittypeactualtaxes",
       "operationId": "OpenApiTaxesController_getUnitTypeActualTaxes"
     }

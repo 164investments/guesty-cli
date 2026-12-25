@@ -3,7 +3,7 @@
 use crate::cli::{Call, Command};
 use crate::client::{Fetch, Params, ResponseType, guesty_fetch, paginate_all};
 use crate::commands::properties::data_body;
-use crate::commands::query_options::{fields, integer, integer_in};
+use crate::commands::query_options::{decimal, fields, integer, integer_in};
 use crate::error::{CliError, Result};
 use crate::json::Json;
 use crate::output::{Data, print, warn_deprecated, write_err};
@@ -155,6 +155,16 @@ pub fn command() -> Command {
         .command(write("set-financials <id>", "Update financial settings for a listing (--data or stdin)", "PUT", |c| {
             format!("/v1/financials/listing/{}", c.arg(0))
         }))
+        .command(
+            Command::new("set-base-price <id>")
+                .description("Set a listing's manual PriceOptimizer base price (paid add-on)")
+                .required_option("--base-price <amount>", "Base price in the listing's currency (at least 1)")
+                .action(|c| {
+                    let base_price = decimal(c.opts.str("basePrice").unwrap_or_default(), "--base-price", 1.0, f64::INFINITY)?;
+                    let body = crate::json::json!({ "basePrice": crate::json::number(base_price) });
+                    show(&format!("/v1/dynamic-pricing/listings/{}/base-price", c.arg(0)), Fetch::json("PATCH", body))
+                }),
+        )
         .command(Command::new("get-payment-provider <id>").description("Get the payment provider ID for a listing").action(|c| {
             show(&format!("/v1/listings/{}", c.arg(0)), Fetch::get(crate::params! { "fields" => "paymentProviderId" }))
         }))
