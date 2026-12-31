@@ -58,7 +58,7 @@ Rust Cloudflare Worker (`guesty-mcp.staykit.ai`, OAuth 2.1 authorization server 
 - **CI (`.github/workflows/check.yml`, GitHub Actions `ubuntu-latest`):** let CI run the full matrix rather than running full suites repeatedly on shared dev machines:
   - `check` (Node 22, 24, 26): `npm run check` (`cargo fmt --check`, Rust tests, offline CLI + script tests, `check:cli-spec`, `check:parity`) + `cargo build -p guesty-core --target wasm32-unknown-unknown`.
   - `worker` (Node 24): `cargo test -p guesty-mcp-worker`, `cargo clippy -p guesty-mcp-worker --no-deps` (both `wasm32-unknown-unknown` and `--tests`, `-D warnings`), `npm --prefix crates/guesty-mcp-worker test`, and `npm run check:server`.
-- **Parity cases (`scripts/parity/cases/`):** recorded 1.x argv/stdin/mock replies and expected exit code, stdout, stderr, and requests. Update `expected` by hand with the reason in the PR for intentional output changes; never re-record over unintended diffs.
+- **Parity cases (`scripts/parity/cases/`):** recorded 1.x argv/stdin/mock replies and expected exit code, stdout, stderr, and requests. Update `expected` by hand with the reason in the PR for intentional output changes; never re-record over unintended diffs. MCP golden cases (`mcp-golden.json.gz`) run against the catalog they were recorded with (`mcp-golden-catalog.json.gz`), not the live one, so a docs refresh leaves both files alone.
 - **Local release smoke:** `npm run pack` and `npm run smoke:install`.
 
 ## Rules for this repository

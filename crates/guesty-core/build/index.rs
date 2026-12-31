@@ -14,11 +14,9 @@ use super::words::{method_words, words};
 
 /// POST operations that only read: a quote calculation and two CSV downloads.
 /// Every other non-GET operation changes data and needs the user's confirmation.
-const READ_ONLY_POSTS: [&str; 3] = [
-    "post_additional-fees-quotes-quoteid-amount",
-    "propertiesexportlistingscsvdownload",
-    "reservationsv2listcsvdownload",
-];
+/// By path: Guesty renames operation ids and keeps the URLs.
+pub const READ_ONLY_POSTS: [&str; 3] =
+    ["/v1/additional-fees/quotes/{quoteId}/amount", "/v1/listings.csv", "/v1/reservations.csv"];
 const HTTP_METHODS: [&str; 5] = ["get", "post", "put", "patch", "delete"];
 
 /// What search needs from one operation's OpenAPI object, and where it is.
@@ -153,7 +151,7 @@ fn load(api: &'static str, docs: &str, catalog_text: &str, doc_index: usize, doc
             out.push(Op {
                 api,
                 group: group.clone(),
-                changes_data: method != "GET" && !READ_ONLY_POSTS.contains(&slug.as_str()),
+                changes_data: method != "GET" && !(method == "POST" && READ_ONLY_POSTS.contains(&path.as_str())),
                 method,
                 path,
                 title: field("title"),

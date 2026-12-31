@@ -929,10 +929,7 @@ mod tests {
         }
         let read =
             catalog::operations().iter().find(|op| op.method == "GET" && op.path == "/v1/reservations/{id}").unwrap();
-        let write = catalog::operations()
-            .iter()
-            .find(|op| op.changes_data && op.api == Api::OpenApi && !op.path.contains('{'))
-            .unwrap();
+        let write = catalog::operations().iter().find(|op| op.method == "POST" && op.path == "/v1/webhooks").unwrap();
         for single in [
             json!({ "_id": "r1" }),
             json!("plain text"),
@@ -982,7 +979,8 @@ mod tests {
         let read = call(&server, "call_operation", json!({ "operation": op.id, "path_params": { "id": "r 1" } }));
         assert_eq!(text(&read), "{\n \"_id\": \"r1\",\n \"status\": \"confirmed\"\n}");
 
-        let write = catalog::operations().iter().find(|op| op.changes_data && op.api == Api::OpenApi).unwrap();
+        let write = catalog::operations().iter().find(|op| op.method == "PUT" && op.path == "/v1/listings/{id}");
+        let write = write.expect("PUT /v1/listings/{id}");
         let preview = call(&server, "call_operation", json!({ "operation": write.id, "path_params": { "id": "x" } }));
         assert!(text(&preview).starts_with("Not sent."), "{preview}");
 

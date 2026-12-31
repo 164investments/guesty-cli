@@ -10,20 +10,23 @@
 // Golden mode, for CI once no Node build is around: --record runs only the
 // Node server and saves its results in scripts/parity/cases/mcp-golden.json.gz;
 // --golden compares the Rust server with that file instead of running Node.
+// Searches and describes answer from the bundled Guesty catalog, so --record
+// also saves the catalog (mcp-golden-catalog.json.gz) and --golden builds the
+// Rust server with that one: a Guesty docs refresh doesn't change the result.
 //
 // Nothing reaches Guesty: both servers send every request to the mock, and
 // HOME is a fresh temporary directory configured with a fake token service.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const argv = process.argv.slice(2);
-const opts = { rust: join(root, "target/debug/guesty"), node: join(root, "dist/cli.js"), quiet: false, only: undefined };
+const opts = { rust: undefined, node: join(root, "dist/cli.js"), quiet: false, only: undefined };
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === "--rust") opts.rust = resolve(argv[++i]);
   else if (argv[i] === "--node") opts.node = resolve(argv[++i]);
@@ -43,6 +46,26 @@ const EXPIRES_AT = 4_102_444_800_000;
 const GOLDEN_FILE = join(root, "scripts/parity/cases/mcp-golden.json.gz");
 const golden = opts.golden ? JSON.parse(gunzipSync(readFileSync(GOLDEN_FILE)).toString("utf8")) : {};
 const recording = {};
+
+const CATALOG_FILE = join(root, "scripts/parity/cases/mcp-golden-catalog.json.gz");
+const CATALOG_DOCUMENTS = ["api-spec.json", "openapi-spec.json", "booking-engine-api-spec.json", "booking-engine-openapi-spec.json"];
+const catalog = opts.golden
+  ? JSON.parse(gunzipSync(readFileSync(CATALOG_FILE)).toString("utf8"))
+  : Object.fromEntries(CATALOG_DOCUMENTS.map((file) => [file, readFileSync(join(root, file), "utf8")]));
+
+/** Builds this source with the recorded catalog, in target/parity-golden, and returns the binary. */
+function buildWithRecordedCatalog() {
+  const source = join(root, "target/parity-golden/source");
+  const target = join(root, "target/parity-golden/build");
+  rmSync(source, { recursive: true, force: true });
+  for (const path of ["Cargo.toml", "Cargo.lock", "src", "crates"]) {
+    cpSync(join(root, path), join(source, path), { recursive: true, filter: (from) => basename(from) !== "node_modules" });
+  }
+  for (const [file, text] of Object.entries(catalog)) writeFileSync(join(source, file), text);
+  execFileSync("cargo", ["build", "--quiet", "--features", "test-hooks", "--target-dir", target], { cwd: source, stdio: "inherit" });
+  return join(target, "debug/guesty");
+}
+opts.rust ??= opts.golden ? buildWithRecordedCatalog() : join(root, "target/debug/guesty");
 let state;
 
 const server = createServer((req, res) => {
@@ -164,7 +187,7 @@ const describe = (operation) => call("describe_operation", { operation });
 const callOp = (args) => call("call_operation", args);
 const session = (...messages) => [INIT, INITIALIZED, ...messages];
 const SERVICE_ENV = { GUESTY_TOKEN_SERVICE_URL: "https://tokens.invalid", GUESTY_TOKEN_SERVICE_KEY: `gts_${"S".repeat(43)}` };
-const catalogEntries = (file) => Object.values(JSON.parse(readFileSync(join(root, file), "utf8"))).flat();
+const catalogEntries = (file) => Object.values(JSON.parse(catalog[file])).flat();
 const openApi = catalogEntries("api-spec.json");
 const bookingEngine = catalogEntries("booking-engine-api-spec.json");
 const everyOp = [...openApi, ...bookingEngine];
@@ -473,6 +496,7 @@ for (const extra of [[], ["--read-only"]]) {
 server.close();
 if (opts.record) {
   writeFileSync(GOLDEN_FILE, gzipSync(JSON.stringify(recording, null, 1) + "\n", { level: 9 }));
+  writeFileSync(CATALOG_FILE, gzipSync(JSON.stringify(catalog) + "\n", { level: 9 }));
   console.log(`Recorded ${Object.keys(recording).length} cases in ${GOLDEN_FILE}`);
   process.exit(0);
 }
