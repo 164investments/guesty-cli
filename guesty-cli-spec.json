@@ -1,7 +1,7 @@
 {
   "contractName": "guesty-cli-spec",
   "contractVersion": 1,
-  "generatedAt": "2026-12-25T09:25:12.133Z",
+  "generatedAt": "2026-12-31T10:56:08.337Z",
   "cliVersion": "2.0.0",
   "generatedFrom": {
     "packageFile": "package.json",
@@ -23,8 +23,8 @@
     "url": "https://open-api-docs.guesty.com/reference",
     "updatedAt": "2026-12-24T16:03:52.366Z",
     "changelog": {
-      "latest": "2026-12-24",
-      "createdAt": "2026-12-24T16:02:32.952Z"
+      "latest": "2026-12-30",
+      "createdAt": "2026-12-30T10:56:44.807Z"
     }
   },
   "components": {
