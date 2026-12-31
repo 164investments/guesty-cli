@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 
 use guesty_core::json::{self, Json, json};
-use guesty_core::mcp::catalog::{self, Api};
+use guesty_core::mcp::catalog;
 use guesty_core::mcp::{Backend, Call, hosted_instructions, local_instructions, tools};
 use guesty_core::request::{BookingFetch, Fetch, Params};
 use serde_json::Value;
@@ -418,8 +418,8 @@ fn writes_preview_then_send_and_read_only_grants_refuse_them() {
     let handler = CoreHandler { settings: settings() };
     let write = catalog::operations()
         .iter()
-        .find(|op| op.api == Api::OpenApi && op.method == "POST" && op.changes_data && !op.path.contains('{'))
-        .expect("an Open API write");
+        .find(|op| op.method == "POST" && op.path == "/v1/webhooks")
+        .expect("POST /v1/webhooks");
     let fake = Fake::new(vec![response(201, &[], r#"{"_id":"new"}"#)]);
     let preview = tool(&handler, &fake, "call_operation", json!({ "operation": write.id, "body": { "a": 1 } }));
     assert!(text(&preview).starts_with("Not sent."), "{preview}");

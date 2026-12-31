@@ -344,6 +344,17 @@ mod tests {
         }
     }
 
+    /// A read-only POST the build no longer recognizes would count as a change:
+    /// refused by read-only servers and confirmed everywhere else.
+    #[test]
+    fn read_only_posts_are_in_the_catalog() {
+        for path in build_index::READ_ONLY_POSTS {
+            let op = operations().iter().find(|op| op.method == "POST" && op.path == path);
+            let op = op.unwrap_or_else(|| panic!("POST {path} isn't in api-spec.json; update READ_ONLY_POSTS"));
+            assert!(!op.changes_data, "{path}");
+        }
+    }
+
     #[test]
     fn words_fold_like_catalog_ts() {
         assert_eq!(words("getListingsByID for the Cancelled stays"), ["get", "listing", "id", "cancel", "stay"]);
