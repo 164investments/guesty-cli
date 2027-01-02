@@ -128,6 +128,16 @@ contract("business models preserve unpaginated default", ["accounting", "busines
 contract("expense reads support documented filters and sorting", ["accounting", "expenses", "--status", "scheduled,paid", "--category", "category", "--vendor", "vendor", "--owner", "owner", "--listing", "listing", "--reservation", reservationId, "--expense-rule", "rule", "--from", "2026-01-01", "--to", "2026-02-01", "--sort-by", "expenseDate", "--sort-order", "ASC", "--limit", "15", "--skip", "30"], "/v1/expenses-api/expenses", {
   status: "scheduled,paid", categoryId: "category", vendorId: "vendor", ownerId: "owner", listingId: "listing", reservationId, expenseRuleId: "rule", expenseDateFrom: "2026-01-01", expenseDateTo: "2026-02-01", sortBy: "expenseDate", sortOrder: "ASC", limit: 15, skip: 30,
 });
+contract("expense rules list active and draft rules by default", ["accounting", "expense-rules"], "/v1/expenses-api/expense-rules", { limit: 50, skip: 0 });
+contract("expense rules support documented filters and sorting", ["accounting", "expense-rules", "--status", "inactive", "--status", "archived", "--listing", "listing", "--category", "category", "--vendor", "vendor", "--name", "cleaning", "--sort-by", "name", "--sort-order", "ASC", "--limit", "100", "--skip", "100"], "/v1/expenses-api/expense-rules", {
+  status: ["inactive", "archived"], listingId: "listing", categoryId: "category", vendorId: "vendor", name: "cleaning", sortBy: "name", sortOrder: "ASC", limit: 100, skip: 100,
+});
+invalid("expense rules reject an undocumented status", ["accounting", "expense-rules", "--status", "paused"], /active, inactive, draft or archived/);
+invalid("expense rules enforce the documented page size", ["accounting", "expense-rules", "--limit", "101"], /integer/);
+contract("expense rule reads one rule", ["accounting", "expense-rule", "rule-1"], "/v1/expenses-api/expense-rules/rule-1");
+contract("expense rule create posts the documented body", ["accounting", "create-expense-rule", "--data", JSON.stringify({ name: "Cleaning", status: "draft" })], "/v1/expenses-api/expense-rules", {}, { name: "Cleaning", status: "draft" });
+invalid("expense rule create requires a name", ["accounting", "create-expense-rule", "--data", JSON.stringify({ status: "draft" })], /needs name/);
+invalid("expense rule create requires a documented status", ["accounting", "create-expense-rule", "--data", JSON.stringify({ name: "Cleaning", status: "inactive" })], /status draft or active/);
 contract("vendor list can request subsequent pages", ["accounting", "vendors", "--limit", "100", "--skip", "100"], "/v1/vendors", { limit: 100, skip: 100 });
 invalid("vendors enforce the documented minimum page size", ["accounting", "vendors", "--limit", "1"], /integer/);
 
@@ -210,6 +220,10 @@ contract("listing search normalizes fields and preserves supported filters", ["l
 });
 contract("listing get uses space-delimited field selection", ["listings", "get", "listing", "--fields", "id,title,address"], "/v1/listings/listing", { fields: "id title address" });
 for (const command of ["payment-provider", "get-payment-provider"]) contract(`listing ${command} uses a separate query object`, ["listings", command, "listing"], "/v1/listings/listing", { fields: "paymentProviderId" });
+contract("listing base price patches the manual PriceOptimizer price", ["listings", "set-base-price", "listing", "--base-price", "199.5"], "/v1/dynamic-pricing/listings/listing/base-price", {}, { basePrice: 199.5 }, "PATCH");
+invalid("listing base price must be at least 1", ["listings", "set-base-price", "listing", "--base-price", "0.5"], /--base-price must be a number at least 1/);
+invalid("listing base price must be a number", ["listings", "set-base-price", "listing", "--base-price", "cheap"], /--base-price must be a number/);
+invalid("listing base price is required", ["listings", "set-base-price", "listing"], /--base-price/);
 invalid("listing search rejects contradictory status filters", ["listings", "list", "--active", "--inactive"], /only one/);
 invalid("listing search rejects invalid pagination", ["listings", "list", "--limit", "10bad"], /integer/);
 
@@ -311,6 +325,12 @@ const basicFeeBody = { cleaningFee: { value: { multiplier: "PER_STAY", formula: 
 contract("basic fees set replaces fees and can update sub-units", ["basic-fees", "set", "listing", "--update-sub-units", "--data", JSON.stringify(basicFeeBody)], "/v1/basic-fees/listings/listing", { shouldUpdateSubUnits: true }, basicFeeBody, "PUT");
 invalid("basic fees set requires channelConfigurations", ["basic-fees", "set", "listing", "--data", JSON.stringify({ cleaningFee: basicFeeBody.cleaningFee })], /channelConfigurations as an array/);
 invalid("basic fees set allows only PER_STAY percentages", ["basic-fees", "set", "listing", "--data", JSON.stringify({ channelConfigurations: [], cleaningFee: { value: { multiplier: "PER_NIGHT", formula: 5, valueType: "PERCENTAGE" } } })], /PER_STAY for a PERCENTAGE/);
+contract("additional fee listings reads an account fee's listings", ["additional-fees", "listings", "fee"], "/v1/additional-fees/fee/listings");
+contract("additional fee assign-listings posts the listing IDs", ["additional-fees", "assign-listings", "fee", "--listing", reservationId, "--listing", "000000000000000000000001"], "/v1/additional-fees/fee/listings/assign", {}, { listingIds: [reservationId, "000000000000000000000001"] });
+contract("additional fee unassign-listings posts the listing IDs", ["fees", "unassign-listings", "fee", "--listing", secondId], "/v1/additional-fees/fee/listings/unassign", {}, { listingIds: [secondId] });
+invalid("additional fee assign-listings requires a listing", ["additional-fees", "assign-listings", "fee"], /at least one --listing/);
+invalid("additional fee assign-listings requires 24-hex listing IDs", ["additional-fees", "assign-listings", "fee", "--listing", "listing"], /24-character hex listing ID/);
+invalid("additional fee unassign-listings rejects repeated listing IDs", ["additional-fees", "unassign-listings", "fee", "--listing", secondId, "--listing", secondId], /must be unique/);
 
 const commission = { channel: "bookingCom", source: "bookingCom", commission: { value: 15, of: ["ACCOMMODATION_FARE", "CLEANING_FEE"] }, tax: 7, isPreDeduct: true };
 contract("channel commission v2 reads account entries", ["channel-commission", "account-v2"], "/v1/channel-commissions-v2/account");
@@ -348,12 +368,52 @@ invalid("owner payout methods bulk create requires owner IDs", ["owners", "bulk-
 contract("business model category update", ["accounting", "update-business-model", "model", "--category", "Luxury"], "/v1/business-models-api/light-business-models/model", {}, { category: "Luxury" }, "PATCH");
 contract("business model category can be cleared", ["accounting", "update-business-model", "model", "--clear-category"], "/v1/business-models-api/light-business-models/model", {}, { category: null }, "PATCH");
 invalid("business model update needs one category option", ["accounting", "update-business-model", "model"], /--category or --clear-category/);
+contract("business models v2 list filters and pages", ["accounting", "business-models-v2", "--scope", "latest", "--status", "active", "--category", "short-term-rental", "--search", "PMC", "--cursor", "next", "--limit", "20"], "/v1/business-models-api/v2/business-models", { scope: "latest", status: "active", category: "short-term-rental", search: "PMC", cursor: "next", limit: 20 });
+contract("business model v2 get", ["accounting", "business-model-v2", "model"], "/v1/business-models-api/v2/business-models/model");
+contract("business model v2 create sends the body", ["accounting", "create-business-model-v2", "--data", '{"name":"PMC split","pillars":[],"status":"active"}'], "/v1/business-models-api/v2/business-models", {}, { name: "PMC split", pillars: [], status: "active" });
+contract("business model v2 update posts a new version", ["accounting", "update-business-model-v2", "model", "--data", '{"name":"PMC split","pillars":[]}'], "/v1/business-models-api/v2/business-models/model", {}, { name: "PMC split", pillars: [] });
+contract("business model versions sort and page", ["accounting", "business-model-versions", "model", "--sort", "version", "--limit", "5"], "/v1/business-models-api/v2/business-models/model/versions", { limit: 5, sort: "version" });
+contract("business model reservation history pages", ["accounting", "business-model-reservation-history", "model", "--cursor", "next"], "/v1/business-models-api/v2/business-models/model/reservation-history", { cursor: "next" });
+contract("business model pillars by repeated id", ["accounting", "business-model-pillars", "--id", "one", "--id", "two"], "/v1/business-models-api/v2/pillars", { ids: ["one", "two"] });
+contract("business model pillar get", ["accounting", "business-model-pillar", "pillar"], "/v1/business-models-api/v2/pillars/pillar");
+contract("business model pillar update", ["accounting", "update-business-model-pillar", "pillar", "--data", '{"pillarType":"fees","defaultRule":{},"rules":[]}'], "/v1/business-models-api/v2/pillars/pillar", {}, { pillarType: "fees", defaultRule: {}, rules: [] });
+contract("reservation business model can include the model", ["accounting", "reservation-business-model", reservationId, "--include-business-model"], `/v1/business-models-api/v2/reservations/${reservationId}`, { include: "businessModel" });
+invalid("business model v2 create needs name", ["accounting", "create-business-model-v2", "--data", '{"pillars":[]}'], /needs name/);
+invalid("business model v2 update needs pillars", ["accounting", "update-business-model-v2", "model", "--data", '{"name":"PMC split"}'], /needs pillars/);
+invalid("business model v2 create checks scopeMode", ["accounting", "create-business-model-v2", "--data", '{"name":"PMC split","pillars":[],"scopeMode":"WEEKLY"}'], /scopeMode must be one of/);
+invalid("business models v2 limit is 1-100", ["accounting", "business-models-v2", "--limit", "101"], /--limit/);
+invalid("business models v2 status is checked", ["accounting", "business-models-v2", "--status", "deleted"], /status/);
+invalid("business model pillars need an id", ["accounting", "business-model-pillars"], /--id 1 to 50 times/);
+invalid("business model pillar update checks pillarType", ["accounting", "update-business-model-pillar", "pillar", "--data", '{"pillarType":"bonus","defaultRule":{},"rules":[]}'], /pillarType/);
 const vendor = { company: "Fix-It Co", firstName: "Grace", lastName: "Hopper", email: ["vendor@example.invalid"], phone: ["+15035550100"] };
 contract("vendor create posts the documented body", ["accounting", "create-vendor", "--data", JSON.stringify(vendor)], "/v1/vendors", {}, vendor);
 invalid("vendor create requires an email", ["accounting", "create-vendor", "--data", JSON.stringify({ ...vendor, email: [] })], /at least one address/);
 invalid("vendor create requires a company", ["accounting", "create-vendor", "--data", JSON.stringify({ ...vendor, company: "" })], /needs company/);
 contract("vendor update patches a vendor", ["accounting", "update-vendor", "vendor", "--data", '{"notes":"Preferred"}'], "/v1/vendors/vendor", {}, { notes: "Preferred" }, "PATCH");
 invalid("vendor update requires a field", ["accounting", "update-vendor", "vendor", "--data", "{}"], /at least one vendor field/);
+
+contract("reservation guests lists the reservation's guest refs", ["reservations", "guests", reservationId], `/v1/reservations-v3/${reservationId}/guests`);
+contract("reservation assign-guest sends the guest ID and type", ["reservations", "assign-guest", reservationId, "--guest-id", "guest", "--type", "infant"], `/v1/reservations-v3/${reservationId}/guests/assign`, {}, { _id: "guest", type: "infant" }, "PUT");
+contract("reservation unassign-guest sends only the guest ID", ["reservations", "unassign-guest", reservationId, "--guest-id", "guest"], `/v1/reservations-v3/${reservationId}/guests/unassign`, {}, { _id: "guest" }, "PUT");
+invalid("reservation assign-guest requires a guest type", ["reservations", "assign-guest", reservationId, "--guest-id", "guest"], /required option.*--type/);
+invalid("reservation assign-guest rejects undocumented guest types", ["reservations", "assign-guest", reservationId, "--guest-id", "guest", "--type", "child"], /Allowed choices are adult, children, infant, pet/);
+invalid("reservation unassign-guest requires a guest ID", ["reservations", "unassign-guest", reservationId], /required option.*--guest-id/);
+invalid("reservation unassign-guest rejects a blank guest ID", ["reservations", "unassign-guest", reservationId, "--guest-id", " "], /non-empty guest ID/);
+contract("reservation lock-property posts the property lock", ["reservations", "lock-property", reservationId], `/v1/reservations-v3/${reservationId}/property-lock`, {}, undefined, "POST");
+contract("reservation unlock-property deletes the property lock", ["reservations", "unlock-property", reservationId], `/v1/reservations-v3/${reservationId}/property-lock`, {}, undefined, "DELETE");
+contract("reservation report-csv requires a timezone and forwards paging", ["reservations", "report-csv", "view", "--timezone", "America/Los_Angeles", "--limit", "10", "--skip", "5"], "/v1/reservations-reports/view/csv", { timezone: "America/Los_Angeles", limit: 10, skip: 5 });
+invalid("reservation report-csv rejects unknown timezones", ["reservations", "report-csv", "view", "--timezone", "Mars/Olympus"], /valid IANA timezone/);
+invalid("reservation report-csv requires a timezone", ["reservations", "report-csv", "view"], /required option.*--timezone/);
+contract("reservation report-search maps filters to the documented bracket parameters", ["reservations", "report-search", "--from", "2026-01-01", "--to", "2026-01-31", "--check-out-from", "2026-01-02", "--check-out-to", "2026-02-01", "--created-from", "2025-12-01T00:00:00Z", "--created-before", "2026-01-01T00:00:00Z", "--status", "confirmed,reserved", "--exclude-status", "canceled,inquiry", "--listing", "one,two", "--confirmation-code", "GY-1", "--source", "direct", "--limit", "50", "--skip", "10", "--sort", "-checkIn"], "/v1/reservations-reports/reservations/search", {
+  "filter[checkInDate][gte]": "2026-01-01", "filter[checkInDate][lte]": "2026-01-31", "filter[checkOutDate][gte]": "2026-01-02", "filter[checkOutDate][lte]": "2026-02-01",
+  "filter[createdAt][gte]": "2025-12-01T00:00:00Z", "filter[createdAt][lt]": "2026-01-01T00:00:00Z", "filter[status]": "confirmed,reserved", "filter[status][nin]": "canceled,inquiry",
+  "filter[listingId]": "one,two", "filter[confirmationCode]": "GY-1", "filter[source]": "direct", limit: 50, skip: 10, sort: "-checkIn",
+});
+contract("reservation report-search defaults to the documented page and sort", ["reservations", "report-search"], "/v1/reservations-reports/reservations/search", { limit: 25, skip: 0, sort: "-_id" });
+invalid("reservation report-search rejects a page over 100", ["reservations", "report-search", "--limit", "101"], /between 1 and 100/);
+invalid("reservation report-search takes dates, not datetimes, for check-in", ["reservations", "report-search", "--from", "2026-01-01T00:00:00Z"], /YYYY-MM-DD/);
+invalid("reservation report-search rejects reversed ranges", ["reservations", "report-search", "--from", "2026-02-01", "--to", "2026-01-01"], /on or before/);
+invalid("reservation report-search rejects undocumented sorts", ["reservations", "report-search", "--sort", "status"], /Allowed choices/);
 
 for (const [args, path, method, replacement] of [
   [["reservations", "add-payment", reservationId, "--data", "{}"], `/v1/reservations/${reservationId}/payments`, "POST", /"guesty payments create", or "guesty payments record"/],
